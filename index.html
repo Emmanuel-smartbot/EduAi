@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EduAI</title>
+<style>
+*{box-sizing:border-box;font-family:Arial}
+body{margin:0;background:#07182e;color:white;padding:16px 16px 90px}
+.card{background:#102a47;border-radius:20px;padding:20px;margin-bottom:20px}
+h1{margin:0 0 8px} p{color:#b9c9dc}
+.yellow{background:#ffc400;color:black;border:0;padding:16px;border-radius:14px;font-weight:bold;width:100%}
+.row{display:flex;gap:12px}.row button{flex:1}
+.grey{background:#2a405c;color:white;border:0;padding:16px;border-radius:14px;font-weight:bold}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.action{background:#102a47;border:0;color:white;border-radius:18px;padding:22px 5px;font-size:15px}
+.action span{display:block;font-size:30px;margin-bottom:10px}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#07182e;display:flex;justify-content:space-around;padding:12px;border-top:1px solid #1d3a5c;text-align:center;font-size:13px}
+.askBtn{background:#ffc400;width:62px;height:62px;border-radius:50%;border:0;font-size:28px;margin-top:-35px}
+#chat{display:none}
+textarea{width:100%;height:110px;border-radius:14px;padding:14px;font-size:16px}
+#answer{white-space:pre-wrap;background:#102a47;padding:16px;border-radius:16px;margin-top:14px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<div id="home">
+  <div class="card">
+    <h1>My Study Groups</h1>
+    <p>Study with your friends, no be alone.</p>
+    <div class="row">
+      <button class="yellow" onclick="alert('Create Group coming soon')">+ Create Group</button>
+      <button class="grey" onclick="alert('Join Group coming soon')">⇄ Join Group</button>
+    </div><br>
+    <button class="yellow">My Groups ›</button>
+  </div>
+
+  <h3>QUICK ACTIONS</h3>
+  <p>Everything you need to study</p>
+
+  <div class="grid">
+    <button class="action" onclick="openAsk('Examiner Mode')"><span>✒️</span>Examiner Mode</button>
+    <button class="action" onclick="openAsk('CBT Mock')"><span>💻</span>CBT Mock</button>
+    <button class="action" onclick="openAsk('Question Bank')"><span>📄</span>Question Bank</button>
+    <button class="action" onclick="openAsk('Practice')"><span>✍️</span>Practice</button>
+    <button class="action" onclick="openAsk('Essay Marker')"><span>📝</span>Essay Marker</button>
+    <button class="action" onclick="openAsk('Daily Challenge')"><span>⚡</span>Daily Challenge</button>
+    <button class="action" onclick="openAsk('AI Quiz')"><span>🧠</span>AI Quiz</button>
+    <button class="action" onclick="openAsk('Flashcards')"><span>🃏</span>Flashcards</button>
+    <button class="action" onclick="openAsk('Notes')"><span>📚</span>Notes</button>
+  </div><br>
+
+  <div class="card">
+    <h2>Loved by students across Nigeria</h2>
+    <p>Read what they say about EduAI</p>
+    <p>Trusted by Nigerian students • Updated for WAEC & JAMB</p>
+  </div>
+</div>
+
+<div id="chat">
+  <button class="grey" onclick="goHome()">← Back</button>
+  <h2 id="modeTitle">Ask AI</h2>
+  <textarea id="question" placeholder="Type your question... e.g. Explain photosynthesis for WAEC"></textarea><br><br>
+  <button class="yellow" onclick="sendQuestion()">Ask EduAI</button>
+  <div id="answer">Your answer will show here.</div>
+</div>
+
+<div class="nav">
+  <div onclick="goHome()">🏠<br>Home</div>
+  <div onclick="openAsk('Notes')">📖<br>Notes</div>
+  <div><button class="askBtn" onclick="openAsk('Ask AI')">✦</button><br>Ask</div>
+  <div onclick="openAsk('AI Quiz')">🎮<br>Play</div>
+  <div>👤<br>Profile</div>
+</div>
+
+<script>
+let currentMode = "Ask AI";
+
+function openAsk(mode){
+  currentMode = mode;
+  document.getElementById("modeTitle").innerText = mode;
+  document.getElementById("home").style.display = "none";
+  document.getElementById("chat").style.display = "block";
+}
+function goHome(){
+  document.getElementById("home").style.display = "block";
+  document.getElementById("chat").style.display = "none";
+}
+async function sendQuestion(){
+  const q = document.getElementById("question").value;
+  const box = document.getElementById("answer");
+  if(!q) return alert("Type a question first");
+  box.innerText = "EduAI is thinking... first time may take 30 seconds.";
+  const res = await fetch("/ask", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({question:q, mode:currentMode})
+  });
+  const data = await res.json();
+  box.innerText = data.answer;
+}
+</script>
+</body>
+</html>
